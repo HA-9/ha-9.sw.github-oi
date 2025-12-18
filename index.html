@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026节日营销商务部执行甘特图</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/frappe-gantt@0.6.1/dist/frappe-gantt.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/frappe-gantt@0.6.1/dist/frappe-gantt.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        plan: '#4E7DE9', // 前期筹备（套餐设计/活动策划）
+                        execute: '#FF7F50', // 中期执行（商户反馈收集）
+                        review: '#4ECDC4', // 后期复盘（整改优化）
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .gantt-container {
+                height: 1000px;
+                overflow-y: auto;
+            }
+            .header-shadow {
+                box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            }
+            .task-tooltip {
+                max-width: 350px;
+                padding: 10px;
+                background: white;
+                border-radius: 6px;
+                box-shadow: 0 3px 15px rgba(0,0,0,0.15);
+                z-index: 100;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 页面头部 -->
+    <header class="bg-white header-shadow py-6 px-4 md:px-8">
+        <div class="container mx-auto">
+            <h1 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold text-gray-800 flex items-center">
+                <<i class="fas fa-calendar-alt text-primary mr-3"></</i>
+                2026节日营销商务部执行甘特图
+            </h1>
+            <p class="text-gray-500 mt-2">聚焦核心职责：套餐设计、活动策划、商户反馈、复盘整改 | 全节点可视化管理</p>
+        </div>
+    </header>
+
+    <!-- 主要内容区 -->
+    <main class="container mx-auto py-6 px-4 md:px-8">
+        <!-- 筛选工具栏 -->
+        <div class="bg-white rounded-lg p-4 mb-6 shadow-sm">
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="flex items-center">
+                    <label class="text-gray-600 mr-2">筛选节日阶段：</label>
+                    <select id="phase-filter" class="border border-gray-300 rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/50">
+                        <option value="all">全部阶段</option>
+                        <option value="phase1">阶段一：元旦</option>
+                        <option value="phase2">阶段二：情人节</option>
+                        <option value="phase3">阶段三：春节</option>
+                        <option value="phase4">阶段四：妇女节</option>
+                        <option value="phase5">阶段五：植树节</option>
+                        <option value="phase6">阶段六：清明节</option>
+                        <option value="phase7">阶段七：劳动节</option>
+                        <option value="phase8">阶段八：母亲节</option>
+                        <option value="phase9">阶段九：端午节</option>
+                        <option value="phase10">阶段十：父亲节</option>
+                        <option value="phase11">阶段十一：七夕节</option>
+                        <option value="phase12">阶段十二：中元节</option>
+                        <option value="phase13">阶段十三：教师节</option>
+                        <option value="phase14">阶段十四：中秋节</option>
+                        <option value="phase15">阶段十五：国庆节</option>
+                        <option value="phase16">阶段十六：重阳节</option>
+                        <option value="phase17">阶段十七：双11</option>
+                        <option value="phase18">阶段十八：双十二</option>
+                        <option value="phase19">阶段十九：圣诞节</option>
+                    </select>
+                </div>
+                <div class="flex items-center">
+                    <label class="text-gray-600 mr-2">筛选负责人：</label>
+                    <select id="owner-filter" class="border border-gray-300 rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/50">
+                        <option value="all">全部负责人</option>
+                        <option value="韦祖花">韦祖花（商务部负责人）</option>
+                        <option value="叶鑫">叶鑫（商务BD）</option>
+                        <option value="各小组负责人">全员（复盘整改）</option>
+                    </select>
+                </div>
+                <div class="flex items-center">
+                    <label class="text-gray-600 mr-2">筛选任务类型：</label>
+                    <select id="task-type-filter" class="border border-gray-300 rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/50">
+                        <option value="all">全部类型</option>
+                        <option value="plan">前期筹备（套餐设计/活动策划）</option>
+                        <option value="execute">中期执行（商户反馈收集）</option>
+                        <option value="review">后期复盘（整改优化）</option>
+                    </select>
+                </div>
+                <button id="reset-filter" class="ml-auto bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-1.5 rounded-md transition-colors flex items-center">
+                    <<i class="fas fa-redo mr-2"></</i>重置筛选
+                </button>
+            </div>
+        </div>
+
+        <!-- 甘特图容器 -->
+        <div class="bg-white rounded-lg shadow-sm p-4">
+            <div id="gantt-chart" class="gantt-container"></div>
+        </div>
+
+        <!-- 图例说明 -->
+        <div class="mt-6 bg-white rounded-lg p-4 shadow-sm">
+            <h3 class="font-semibold text-gray-800 mb-3 flex items-center">
+                <<i class="fas fa-info-circle text-primary mr-2"></</i>图例说明
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                <!-- 任务类型图例 -->
+                <div class="flex items-center">
+                    <span class="w-4 h-4 rounded-sm bg-plan mr-2"></span>
+                    <span class="text-sm text-gray-600">前期筹备：套餐设计/活动策划</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="w-4 h-4 rounded-sm bg-execute mr-2"></span>
+                    <span class="text-sm text-gray-600">中期执行：商户反馈收集</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="w-4 h-4 rounded-sm bg-review mr-2"></span>
+                    <span class="text-sm text-gray-600">后期复盘：整改优化</span>
+                </div>
+                <!-- 节日阶段图例 -->
+                <div class="flex items-center">
+                    <span class="w-4 h-4 rounded-sm bg-gray-300 mr-2"></span>
+                    <span class="text-sm text-gray-600">节日阶段：19个核心节点全覆盖</span>
+                </div>
+                <!-- 补充阶段时间说明 -->
+                <div class="flex items-center col-span-1 md:col-span-2 lg:col-span-4 mt-2">
+                    <<i class="fas fa-clock text-primary mr-2"></</i>
+                    <span class="text-sm text-gray-600">关键时间节点：双11（23天筹备）、春节（17天筹备）、国庆（12天筹备）为重点大促阶段</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-6 mt-10">
+        <div class="container mx-auto px-4 md:px-8 text-center text-sm">
+            <p>© 2026 节日营销商务部管理系统 | 甘特图可视化工具</p>
+            <p class="mt-1 text-gray-400">聚焦商务部核心职责，点击任务可查看详细执行要求</p>
+        </div>
+    </footer>
+
+    <!-- 任务详情弹窗 -->
+    <div id="task-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg w-full max-w-2xl max-h-[80vh] overflow-y-auto p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modal-title" class="text-xl font-bold text-gray-800"></h3>
+                <button id="close-modal" class="text-gray-500 hover:text-gray-700">
+                    <<i class="fas fa-times text-xl"></</i>
+                </button>
+            </div>
+            <div class="space-y-4 text-gray-700">
+                <div>
+                    <span class="font-semibold text-gray-600">所属阶段：</span>
+                    <span id="modal-phase"></span>
+                </div>
+                <div>
+                    <span class="font-semibold text-gray-600">任务类型：</span>
+                    <span id="modal-task-type"></span>
+                </div>
+                <div>
+                    <span class="font-semibold text-gray-600">时间范围：</span>
+                    <span id="modal-time"></span>
+                </div>
+                <div>
+                    <span class="font-semibold text-gray-600">负责人：</span>
+                    <span id="modal-owner"></span>
+                </div>
+                <div>
+                    <span class="font-semibold text-gray-600">协同人员：</span>
+                    <span id="modal-team"></span>
+                </div>
+                <div>
+                    <span class="font-semibold text-gray-600">详细执行要求：</span>
+                    <div id="modal-content" class="mt-2 p-3 bg-gray-50 rounded-md"></div>
+                </div>
+            </div>
+            <div class="mt-6 text-right">
+                <button id="modal-close-btn" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-md transition-colors">
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 商务部专属甘特图数据（基于商务执行计划整理）
+        const ganttData = [
+            // 阶段一：元旦
+            {
+                id: 'p1-1',
+                name: '套餐设计',
+                start: '2025-12-26',
+                end: '2025-12-29',
+                progress: 100,
+                phase: 'phase1',
+                phaseName: '阶段一：元旦（2026.1.1）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（套餐设计）',
+                content: '1. 依据元旦节日特色与品牌方调性，设计契合节日的团购套餐，包含专属优惠与特色产品；2. 同步完成后台规则设置、用户下单信息设定及投放渠道配置；3. 叶鑫配合完成产品整理与组品优化'
+            },
+            {
+                id: 'p1-9',
+                name: '商户反馈收集',
+                start: '2025-12-29',
+                end: '2026-01-04',
+                progress: 100,
+                phase: 'phase1',
+                phaseName: '阶段一：元旦（2026.1.1）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 定期与商户沟通，收集团购套餐销售、账号运营、直播等方面的反馈意见；2. 建立反馈台账，及时协调相关小组处理商户诉求；3. 每日同步反馈进度至项目群组'
+            },
+            {
+                id: 'p1-11',
+                name: '复盘整改',
+                start: '2026-01-04',
+                end: '2026-01-06',
+                progress: 100,
+                phase: 'phase1',
+                phaseName: '阶段一：元旦（2026.1.1）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与全员复盘会议，汇报商户反馈核心问题；2. 制定团购套餐优化方案，调整优惠机制与产品组合；3. 形成复盘报告，为后续节日活动提供经验参考'
+            },
+
+            // 阶段二：情人节
+            {
+                id: 'p2-1',
+                name: '套餐设计',
+                start: '2026-02-11',
+                end: '2026-02-12',
+                progress: 100,
+                phase: 'phase2',
+                phaseName: '阶段二：情人节（2026.2.14）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（套餐设计）',
+                content: '1. 结合情人节浪漫主题，设计情侣专属团购套餐，包含情侣产品与优惠活动；2. 完成后台优惠券、限时秒杀设置，吸引用户下单；3. 叶鑫负责产品整理与组品优化'
+            },
+            {
+                id: 'p2-9',
+                name: '商户反馈收集',
+                start: '2026-02-13',
+                end: '2026-02-15',
+                progress: 100,
+                phase: 'phase2',
+                phaseName: '阶段二：情人节（2026.2.14）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 持续收集商户反馈，包括套餐销售情况、用户评价、运营问题等；2. 及时将反馈信息传达给相关小组，协调解决商户诉求；3. 重点关注情侣套餐吸引力反馈'
+            },
+            {
+                id: 'p2-11',
+                name: '复盘整改',
+                start: '2026-02-15',
+                end: '2026-02-16',
+                progress: 100,
+                phase: 'phase2',
+                phaseName: '阶段二：情人节（2026.2.14）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘会议，分析套餐吸引力、达人推广效果等核心问题；2. 制定整改措施，优化情侣套餐设计与优惠机制；3. 总结浪漫主题活动经验'
+            },
+
+            // 阶段三：春节
+            {
+                id: 'p3-1',
+                name: '活动策划',
+                start: '2026-02-10',
+                end: '2026-02-16',
+                progress: 100,
+                phase: 'phase3',
+                phaseName: '阶段三：春节（2026.2.17）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（活动策划）',
+                content: '1. 结合春节"团圆、年货"主题，设计年货礼盒、家庭聚餐、春节专属服务等团购套餐；2. 制定春节节点营销策略，打造"春节爆款年货"；3. 明确活动宣传、物料设计等服务（费用另算）；4. 叶鑫配合完成产品整理与组品'
+            },
+            {
+                id: 'p3-9',
+                name: '商户反馈收集',
+                start: '2026-02-17',
+                end: '2026-02-23',
+                progress: 100,
+                phase: 'phase3',
+                phaseName: '阶段三：春节（2026.2.17）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 每日与商户沟通，收集套餐销售、运营支持等反馈；2. 协调解决库存不足、核销困难等紧急问题；3. 重点跟踪年货礼盒与家庭套餐的用户反馈'
+            },
+            {
+                id: 'p3-11',
+                name: '复盘整改',
+                start: '2026-02-24',
+                end: '2026-02-26',
+                progress: 100,
+                phase: 'phase3',
+                phaseName: '阶段三：春节（2026.2.17）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与数据复盘，总结年货、家庭套餐的用户偏好；2. 优化后续节日活动方案，提升爆款打造能力；3. 完善库存预警与应急处理机制'
+            },
+
+            // 阶段四：妇女节
+            {
+                id: 'p4-1',
+                name: '套餐设计',
+                start: '2026-03-03',
+                end: '2026-03-06',
+                progress: 100,
+                phase: 'phase4',
+                phaseName: '阶段四：妇女节（2026.3.8）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（套餐设计）',
+                content: '1. 围绕女性消费需求，设计专属团购套餐（美容护理、母婴用品、服饰箱包等）；2. 设置优惠券与限时秒杀，提升转化；3. 叶鑫负责产品整理与组品优化'
+            },
+            {
+                id: 'p4-9',
+                name: '商户反馈收集',
+                start: '2026-03-07',
+                end: '2026-03-09',
+                progress: 100,
+                phase: 'phase4',
+                phaseName: '阶段四：妇女节（2026.3.8）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括套餐销售情况、用户满意度、运营支持问题等；2. 及时协调解决女性用户专属需求相关问题；3. 记录女性用户消费偏好数据'
+            },
+            {
+                id: 'p4-11',
+                name: '复盘整改',
+                start: '2026-03-09',
+                end: '2026-03-10',
+                progress: 100,
+                phase: 'phase4',
+                phaseName: '阶段四：妇女节（2026.3.8）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，分析女性用户画像与消费习惯；2. 优化后续女性相关节日方案，提升产品匹配度；3. 完善情感营销与女性用户触达策略'
+            },
+
+            // 阶段五：植树节
+            {
+                id: 'p5-1',
+                name: '活动策划',
+                start: '2026-03-10',
+                end: '2026-03-11',
+                progress: 100,
+                phase: 'phase5',
+                phaseName: '阶段五：植树节（2026.3.12）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（活动策划）',
+                content: '1. 结合环保主题，设计"消费赠树苗"、"环保套餐"等活动方案；2. 制定营销策略，突出公益属性；3. 叶鑫配合完成产品整理与组品'
+            },
+            {
+                id: 'p5-9',
+                name: '商户反馈收集',
+                start: '2026-03-10',
+                end: '2026-03-13',
+                progress: 100,
+                phase: 'phase5',
+                phaseName: '阶段五：植树节（2026.3.12）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括活动创意、销售效果、用户评价等；2. 协调解决执行难度大、用户咨询多等问题；3. 跟踪环保主题活动的用户参与度反馈'
+            },
+            {
+                id: 'p5-11',
+                name: '复盘整改',
+                start: '2026-03-13',
+                end: '2026-03-14',
+                progress: 100,
+                phase: 'phase5',
+                phaseName: '阶段五：植树节（2026.3.12）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，总结环保类活动经验；2. 优化后续主题类节日策划能力；3. 完善活动创意落地与执行支持机制'
+            },
+
+            // 阶段六：清明节
+            {
+                id: 'p6-1',
+                name: '活动策划',
+                start: '2026-03-31',
+                end: '2026-04-02',
+                progress: 100,
+                phase: 'phase6',
+                phaseName: '阶段六：清明节（2026.4.5）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（活动策划）',
+                content: '1. 结合踏青、祭祖习俗，设计踏青套餐、祭祀用品套餐等活动方案；2. 突出节日文化属性，制定差异化营销策略；3. 叶鑫配合完成产品整理与组品'
+            },
+            {
+                id: 'p6-9',
+                name: '商户反馈收集',
+                start: '2026-04-03',
+                end: '2026-04-06',
+                progress: 100,
+                phase: 'phase6',
+                phaseName: '阶段六：清明节（2026.4.5）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括套餐销售情况、用户咨询问题、运营支持需求等；2. 协调解决踏青套餐预约难、祭祀用品配送等问题；3. 记录传统习俗类活动的用户接受度'
+            },
+            {
+                id: 'p6-11',
+                name: '复盘整改',
+                start: '2026-04-07',
+                end: '2026-04-08',
+                progress: 100,
+                phase: 'phase6',
+                phaseName: '阶段六：清明节（2026.4.5）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，总结清明节活动运营经验；2. 优化后续传统节日方案，提升文化与商业结合度；3. 完善预约与配送服务支持机制'
+            },
+
+            // 阶段七：劳动节
+            {
+                id: 'p7-1',
+                name: '套餐设计',
+                start: '2026-04-25',
+                end: '2026-04-29',
+                progress: 100,
+                phase: 'phase7',
+                phaseName: '阶段七：劳动节（2026.5.1）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（套餐设计）',
+                content: '1. 结合假期消费需求，设计旅游、餐饮、家居等团购套餐；2. 设置满减优惠、多套餐组合优惠，提升客单价；3. 叶鑫负责产品整理与组品优化'
+            },
+            {
+                id: 'p7-9',
+                name: '商户反馈收集',
+                start: '2026-04-30',
+                end: '2026-05-03',
+                progress: 100,
+                phase: 'phase7',
+                phaseName: '阶段七：劳动节（2026.5.1）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括套餐库存管理、订单处理效率、用户评价等；2. 协调解决库存不足、订单卡顿等紧急问题；3. 重点跟踪假期套餐的核销率反馈'
+            },
+            {
+                id: 'p7-11',
+                name: '复盘整改',
+                start: '2026-05-04',
+                end: '2026-05-05',
+                progress: 100,
+                phase: 'phase7',
+                phaseName: '阶段七：劳动节（2026.5.1）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，总结假期运营经验；2. 优化后续假期活动方案，提升库存与订单管理能力；3. 完善大促期间应急响应机制'
+            },
+
+            // 阶段八：母亲节
+            {
+                id: 'p8-1',
+                name: '套餐设计',
+                start: '2026-05-06',
+                end: '2026-05-08',
+                progress: 100,
+                phase: 'phase8',
+                phaseName: '阶段八：母亲节（2026.5.10）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（套餐设计）',
+                content: '1. 围绕感恩母亲主题，设计母婴用品、保健品、美容护理等团购套餐；2. 设置专属优惠，突出情感营销；3. 叶鑫负责产品整理与组品优化'
+            },
+            {
+                id: 'p8-9',
+                name: '商户反馈收集',
+                start: '2026-05-09',
+                end: '2026-05-12',
+                progress: 100,
+                phase: 'phase8',
+                phaseName: '阶段八：母亲节（2026.5.10）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括套餐情感营销效果、用户购买动机、运营支持问题等；2. 协调解决配送时间匹配度、产品包装等问题；3. 记录情感类产品的用户转化数据'
+            },
+            {
+                id: 'p8-11',
+                name: '复盘整改',
+                start: '2026-05-13',
+                end: '2026-05-14',
+                progress: 100,
+                phase: 'phase8',
+                phaseName: '阶段八：母亲节（2026.5.10）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，分析情感营销对活动效果的影响；2. 优化后续情感类节日方案，提升情感共鸣与转化；3. 完善配送与包装服务标准'
+            },
+
+            // 阶段九：端午节
+            {
+                id: 'p9-1',
+                name: '活动策划',
+                start: '2026-06-15',
+                end: '2026-06-17',
+                progress: 100,
+                phase: 'phase9',
+                phaseName: '阶段九：端午节（2026.6.19）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（活动策划）',
+                content: '1. 结合端午节习俗，设计粽子套餐、端午礼盒、周边游套餐等活动方案；2. 突出传统美食与旅游结合，制定营销策略；3. 叶鑫配合完成产品整理与组品'
+            },
+            {
+                id: 'p9-9',
+                name: '商户反馈收集',
+                start: '2026-06-18',
+                end: '2026-06-20',
+                progress: 100,
+                phase: 'phase9',
+                phaseName: '阶段九：端午节（2026.6.19）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括粽子套餐销售速度、用户评价、运营问题等；2. 协调解决库存不足、物流配送延迟等问题；3. 重点跟踪端午礼盒的用户满意度'
+            },
+            {
+                id: 'p9-11',
+                name: '复盘整改',
+                start: '2026-06-23',
+                end: '2026-06-24',
+                progress: 100,
+                phase: 'phase9',
+                phaseName: '阶段九：端午节（2026.6.19）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，总结传统节日运营经验；2. 优化后续传统节日活动产品竞争力；3. 完善库存与物流协同机制'
+            },
+
+            // 阶段十：父亲节
+            {
+                id: 'p10-1',
+                name: '套餐设计',
+                start: '2026-06-15',
+                end: '2026-06-17',
+                progress: 100,
+                phase: 'phase10',
+                phaseName: '阶段十：父亲节（2026.6.18）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（套餐设计）',
+                content: '1. 围绕父亲节，设计男士服饰、数码产品、酒类等团购套餐；2. 设置专属满减优惠，提升男性用户转化；3. 叶鑫负责产品整理与组品优化'
+            },
+            {
+                id: 'p10-9',
+                name: '商户反馈收集',
+                start: '2026-06-20',
+                end: '2026-06-22',
+                progress: 100,
+                phase: 'phase10',
+                phaseName: '阶段十：父亲节（2026.6.18）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括套餐销售情况、用户评价、运营支持需求等；2. 协调解决男性用户专属产品的库存与配送问题；3. 记录男士消费习惯与产品偏好数据'
+            },
+            {
+                id: 'p10-11',
+                name: '复盘整改',
+                start: '2026-06-23',
+                end: '2026-06-24',
+                progress: 100,
+                phase: 'phase10',
+                phaseName: '阶段十：父亲节（2026.6.18）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，分析男士消费习惯与产品偏好；2. 优化后续男士相关节日方案，提升产品匹配度；3. 完善男性用户营销触达策略'
+            },
+
+            // 阶段十一：七夕节
+            {
+                id: 'p11-1',
+                name: '套餐设计',
+                start: '2026-08-15',
+                end: '2026-08-17',
+                progress: 100,
+                phase: 'phase11',
+                phaseName: '阶段十一：七夕节（2026.8.19）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（套餐设计）',
+                content: '1. 结合浪漫氛围，设计情侣餐饮、珠宝首饰等团购套餐；2. 设置七夕专属情侣优惠，提升情侣用户转化；3. 叶鑫负责产品整理与组品优化'
+            },
+            {
+                id: 'p11-9',
+                name: '商户反馈收集',
+                start: '2026-08-18',
+                end: '2026-08-21',
+                progress: 100,
+                phase: 'phase11',
+                phaseName: '阶段十一：七夕节（2026.8.19）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括套餐浪漫属性满意度、用户咨询问题、运营支持需求等；2. 协调解决情侣套餐的预约与服务匹配问题；3. 记录浪漫主题活动的用户参与度数据'
+            },
+            {
+                id: 'p11-11',
+                name: '复盘整改',
+                start: '2026-08-22',
+                end: '2026-08-23',
+                progress: 100,
+                phase: 'phase11',
+                phaseName: '阶段十一：七夕节（2026.8.19）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，分析浪漫主题对情侣消费的带动作用；2. 优化后续浪漫主题节日方案，提升情感体验；3. 完善预约与服务匹配机制'
+            },
+
+            // 阶段十二：中元节
+            {
+                id: 'p12-1',
+                name: '活动策划',
+                start: '2026-08-23',
+                end: '2026-08-25',
+                progress: 100,
+                phase: 'phase12',
+                phaseName: '阶段十二：中元节（2026.8.27）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（活动策划）',
+                content: '1. 结合祭祀习俗，设计祭祀用品套餐、鲜花套餐等活动方案；2. 突出传统习俗与合规性，制定营销策略；3. 叶鑫配合完成产品整理与组品'
+            },
+            {
+                id: 'p12-9',
+                name: '商户反馈收集',
+                start: '2026-08-26',
+                end: '2026-08-28',
+                progress: 100,
+                phase: 'phase12',
+                phaseName: '阶段十二：中元节（2026.8.27）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括套餐销售情况、用户对传统习俗的关注度、运营问题等；2. 协调解决库存不足、合规性相关问题；3. 记录传统习俗类活动的市场接受度'
+            },
+            {
+                id: 'p12-11',
+                name: '复盘整改',
+                start: '2026-08-28',
+                end: '2026-08-29',
+                progress: 100,
+                phase: 'phase12',
+                phaseName: '阶段十二：中元节（2026.8.27）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，总结传统习俗类活动经验；2. 优化后续类似节日方案，提升合规性与市场接受度；3. 完善传统节日活动策划标准'
+            },
+
+            // 阶段十三：教师节
+            {
+                id: 'p13-1',
+                name: '套餐设计',
+                start: '2026-09-01',
+                end: '2026-09-05',
+                progress: 100,
+                phase: 'phase13',
+                phaseName: '阶段十三：教师节（2026.9.10）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（套餐设计）',
+                content: '1. 围绕感恩教师主题，设计文具、书籍、鲜花等团购套餐；2. 设置教师专属优惠，突出感恩属性；3. 叶鑫负责产品整理与组品优化'
+            },
+            {
+                id: 'p13-9',
+                name: '商户反馈收集',
+                start: '2026-09-06',
+                end: '2026-09-12',
+                progress: 100,
+                phase: 'phase13',
+                phaseName: '阶段十三：教师节（2026.9.10）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括套餐感恩主题效果、教师用户评价、运营支持问题等；2. 协调解决配送时间匹配度、产品品质等问题；3. 记录感恩类产品的用户转化数据'
+            },
+            {
+                id: 'p13-11',
+                name: '复盘整改',
+                start: '2026-09-13',
+                end: '2026-09-14',
+                progress: 100,
+                phase: 'phase13',
+                phaseName: '阶段十三：教师节（2026.9.10）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，总结感恩类节日活动经验；2. 优化后续感恩类节日方案，提升主题契合度；3. 完善配送时间与产品品质管控标准'
+            },
+
+            // 阶段十四：中秋节
+            {
+                id: 'p14-1',
+                name: '套餐设计',
+                start: '2026-09-21',
+                end: '2026-09-23',
+                progress: 100,
+                phase: 'phase14',
+                phaseName: '阶段十四：中秋节（2026.9.25）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（套餐设计）',
+                content: '1. 结合中秋节习俗，设计月饼礼盒、团圆餐饮等团购套餐；2. 设置满减优惠，提升家庭用户转化；3. 叶鑫负责产品整理与组品优化'
+            },
+            {
+                id: 'p14-9',
+                name: '商户反馈收集',
+                start: '2026-09-24',
+                end: '2026-09-27',
+                progress: 100,
+                phase: 'phase14',
+                phaseName: '阶段十四：中秋节（2026.9.25）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括月饼套餐销售速度、用户评价、运营问题等；2. 协调解决库存不足、配送延迟等问题；3. 重点跟踪团圆餐饮套餐的预约与核销反馈'
+            },
+            {
+                id: 'p14-11',
+                name: '复盘整改',
+                start: '2026-09-27',
+                end: '2026-09-28',
+                progress: 100,
+                phase: 'phase14',
+                phaseName: '阶段十四：中秋节（2026.9.25）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，总结传统节日运营经验；2. 优化后续传统节日产品竞争力；3. 完善月饼等季节性产品的库存与配送管理'
+            },
+
+            // 阶段十五：国庆节
+            {
+                id: 'p15-1',
+                name: '活动策划',
+                start: '2026-09-28',
+                end: '2026-09-29',
+                progress: 100,
+                phase: 'phase15',
+                phaseName: '阶段十五：国庆节（2026.10.1）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（活动策划）',
+                content: '1. 结合国庆长假与爱国主题，设计旅游、餐饮、数码等团购套餐；2. 制定营销策略，突出爱国元素与假期消费结合；3. 叶鑫配合完成产品整理与组品'
+            },
+            {
+                id: 'p15-9',
+                name: '商户反馈收集',
+                start: '2026-09-30',
+                end: '2026-10-07',
+                progress: 100,
+                phase: 'phase15',
+                phaseName: '阶段十五：国庆节（2026.10.1）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括套餐库存管理、用户对爱国元素的评价等；2. 协调解决库存不足、订单卡顿等紧急问题；3. 重点跟踪长假旅游套餐的用户满意度'
+            },
+            {
+                id: 'p15-11',
+                name: '复盘整改',
+                start: '2026-10-08',
+                end: '2026-10-09',
+                progress: 100,
+                phase: 'phase15',
+                phaseName: '阶段十五：国庆节（2026.10.1）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，总结国庆运营经验；2. 优化后续长假与主题类节日方案；3. 完善大促期间库存与订单管理机制'
+            },
+
+            // 阶段十六：重阳节
+            {
+                id: 'p16-1',
+                name: '套餐设计',
+                start: '2026-10-15',
+                end: '2026-10-16',
+                progress: 100,
+                phase: 'phase16',
+                phaseName: '阶段十六：重阳节（2026.10.18）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（套餐设计）',
+                content: '1. 结合敬老、登高习俗，设计保健品、老年服饰等团购套餐；2. 设置敬老专属优惠，突出敬老主题；3. 叶鑫负责产品整理与组品优化'
+            },
+            {
+                id: 'p16-9',
+                name: '商户反馈收集',
+                start: '2026-10-17',
+                end: '2026-10-19',
+                progress: 100,
+                phase: 'phase16',
+                phaseName: '阶段十六：重阳节（2026.10.18）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括套餐敬老主题效果、用户对老年人产品的评价等；2. 协调解决配送不便、产品适配性等问题；3. 记录老年用户消费习惯与产品偏好数据'
+            },
+            {
+                id: 'p16-11',
+                name: '复盘整改',
+                start: '2026-10-19',
+                end: '2026-10-20',
+                progress: 100,
+                phase: 'phase16',
+                phaseName: '阶段十六：重阳节（2026.10.18）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，总结敬老类节日活动经验；2. 优化后续敬老类节日方案，提升产品适配性；3. 完善老年用户服务与配送标准'
+            },
+
+            // 阶段十七：双11
+            {
+                id: 'p17-1',
+                name: '套餐设计',
+                start: '2026-10-25',
+                end: '2026-11-05',
+                progress: 100,
+                phase: 'phase17',
+                phaseName: '阶段十七：双11（2026.11.11）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（套餐设计）',
+                content: '1. 设计全品类低价团购套餐、满减组合套餐、限量秒杀套餐；2. 制定营销策略及投放服务，打造双11爆款；3. 叶鑫配合完成产品整理、组品优化与库存规划'
+            },
+            {
+                id: 'p17-9',
+                name: '商户反馈收集',
+                start: '2026-11-06',
+                end: '2026-11-13',
+                progress: 100,
+                phase: 'phase17',
+                phaseName: '阶段十七：双11（2026.11.11）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 高频收集商户反馈，包括库存预警、订单压力、用户投诉等；2. 建立快速响应机制，协调解决紧急问题；3. 每4小时同步反馈数据至项目群组'
+            },
+            {
+                id: 'p17-11',
+                name: '复盘整改',
+                start: '2026-11-14',
+                end: '2026-11-16',
+                progress: 100,
+                phase: 'phase17',
+                phaseName: '阶段十七：双11（2026.11.11）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与全面复盘，分析各环节贡献度；2. 总结爆款打造、流量运营、用户转化经验；3. 制定下一年度大促套餐设计与运营标准'
+            },
+
+            // 阶段十八：双十二
+            {
+                id: 'p18-1',
+                name: '活动策划',
+                start: '2026-12-05',
+                end: '2026-12-07',
+                progress: 100,
+                phase: 'phase18',
+                phaseName: '阶段十八：双十二（2026.12.12）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（活动策划）',
+                content: '1. 设计全品类低价套餐、满减组合套餐、限量秒杀单品；2. 制定大促营销策略，延续双11热度并优化；3. 叶鑫配合完成产品整理与组品'
+            },
+            {
+                id: 'p18-9',
+                name: '商户反馈收集',
+                start: '2026-12-08',
+                end: '2026-12-17',
+                progress: 100,
+                phase: 'phase18',
+                phaseName: '阶段十八：双十二（2026.12.12）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 每2小时同步商户库存数据，收集订单压力、用户投诉等反馈；2. 协调技术组解决核销卡顿等问题；3. 重点跟踪秒杀单品的库存与用户反馈'
+            },
+            {
+                id: 'p18-11',
+                name: '复盘整改',
+                start: '2026-12-18',
+                end: '2026-12-19',
+                progress: 100,
+                phase: 'phase18',
+                phaseName: '阶段十八：双十二（2026.12.12）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，分析爆款单品特征与各渠道转化占比；2. 形成大促复盘报告，优化套餐组合与营销策略；3. 完善大促期间技术支持与应急响应机制'
+            },
+
+            // 阶段十九：圣诞节
+            {
+                id: 'p19-1',
+                name: '活动策划',
+                start: '2026-12-20',
+                end: '2026-12-22',
+                progress: 100,
+                phase: 'phase19',
+                phaseName: '阶段十九：圣诞节（2026.12.24-25）',
+                owner: '韦祖花',
+                team: '商务部（韦祖花、叶鑫）',
+                taskType: 'plan',
+                taskTypeName: '前期筹备（活动策划）',
+                content: '1. 结合圣诞节日氛围，设计圣诞礼品、圣诞餐饮等团购套餐；2. 制定营销策略，突出节日氛围与促销结合；3. 叶鑫配合完成产品整理与组品'
+            },
+            {
+                id: 'p19-9',
+                name: '商户反馈收集',
+                start: '2026-12-23',
+                end: '2026-12-26',
+                progress: 100,
+                phase: 'phase19',
+                phaseName: '阶段十九：圣诞节（2026.12.24-25）',
+                owner: '韦祖花',
+                team: '商务部',
+                taskType: 'execute',
+                taskTypeName: '中期执行（商户反馈收集）',
+                content: '1. 收集商户反馈，包括套餐圣诞主题效果、用户评价、运营问题等；2. 协调解决库存不足、包装需求等问题；3. 记录节日氛围类产品的用户转化数据'
+            },
+            {
+                id: 'p19-11',
+                name: '复盘整改',
+                start: '2026-12-27',
+                end: '2026-12-28',
+                progress: 100,
+                phase: 'phase19',
+                phaseName: '阶段十九：圣诞节（2026.12.24-25）',
+                owner: '各小组负责人',
+                team: '商务部主导，全员参与',
+                taskType: 'review',
+                taskTypeName: '后期复盘（整改优化）',
+                content: '1. 参与复盘，总结全年节日活动经验；2. 为下一年度节日活动规划提供参考；3. 完善节日套餐设计与运营标准体系'
+            }
+        ];
+
+        // 初始化甘特图
+        let gantt = new Gantt("#gantt-chart", ganttData, {
+            header_height: 50,
+            bar_height: 24,
+            bar_corner_radius: 4,
+            bar_fill: function(task) {
+                // 根据任务类型设置颜色
+                if (task.taskType === 'plan') return 'background-color: theme("colors.plan")';
+                if (task.taskType === 'execute') return 'background-color: theme("colors.execute")';
+                if (task.taskType === 'review') return 'background-color: theme("colors.review")';
+                return 'background-color: theme("colors.primary")';
+            },
+            task_text_align: 'left',
+            task_text_font_size: '13px',
+            axis_format: 'YYYY-MM-DD',
+            min_date: new Date('2025-12-20'),
+            max_date: new Date('2027-01-01'),
+            on_click: function(task) {
+                showTaskDetails(task);
+            },
+            on_date_change: function(task, start, end) {
+                task.start = start;
+                task.end = end;
+            },
+            on_progress_change: function(task, progress) {
+                task.progress = progress;
+            },
+            on_view_change: function(mode) {
+                console.log(mode);
+            }
+        });
+
+        // 显示任务详情
+        function showTaskDetails(task) {
+            document.getElementById('modal-title').textContent = task.name;
+            document.getElementById('modal-phase').textContent = task.phaseName;
+            document.getElementById('modal-task-type').textContent = task.taskTypeName;
+            document.getElementById('modal-time').textContent = `${task.start} 至 ${task.end}`;
+            document.getElementById('modal-owner').textContent = task.owner;
+            document.getElementById('modal-team').textContent = task.team;
+            // 格式化详细内容，换行显示
+            const formattedContent = task.content.replace(/；/g, '<br/><br/>').replace(/1\. /g, '<br/>1. ').replace(/2\. /g, '<br/>2. ').replace(/3\. /g, '<br/>3. ').replace(/4\. /g, '<br/>4. ');
+            document.getElementById('modal-content').innerHTML = formattedContent;
+            document.getElementById('task-modal').classList.remove('hidden');
+        }
+
+        // 关闭弹窗
+        document.getElementById('close-modal').addEventListener('click', function() {
+            document.getElementById('task-modal').classList.add('hidden');
+        });
+        document.getElementById('modal-close-btn').addEventListener('click', function() {
+            document.getElementById('task-modal').classList.add('hidden');
+        });
+
+        // 筛选功能
+        document.getElementById('phase-filter').addEventListener('change', filterTasks);
+        document.getElementById('owner-filter').addEventListener('change', filterTasks);
+        document.getElementById('task-type-filter').addEventListener('change', filterTasks);
+        document.getElementById('reset-filter').addEventListener('click', function() {
+            document.getElementById('phase-filter').value = 'all';
+            document.getElementById('owner-filter').value = 'all';
+            document.getElementById('task-type-filter').value = 'all';
+            filterTasks();
+        });
+
+        function filterTasks() {
+            const phaseFilter = document.getElementById('phase-filter').value;
+            const ownerFilter = document.getElementById('owner-filter').value;
+            const taskTypeFilter = document.getElementById('task-type-filter').value;
+            
+            const filteredData = ganttData.filter(task => {
+                const phaseMatch = phaseFilter === 'all' || task.phase === phaseFilter;
+                const ownerMatch = ownerFilter === 'all' || task.owner === ownerFilter;
+                const taskTypeMatch = taskTypeFilter === 'all' || task.taskType === taskTypeFilter;
+                return phaseMatch && ownerMatch && taskTypeMatch;
+            });
+            
+            // 重新渲染甘特图
+            gantt = new Gantt("#gantt-chart", filteredData, {
+                header_height: 50,
+                bar_height: 24,
+                bar_corner_radius: 4,
+                bar_fill: function(task) {
+                    if (task.taskType === 'plan') return 'background-color: theme("colors.plan")';
+                    if (task.taskType === 'execute') return 'background-color: theme("colors.execute")';
+                    if (task.taskType === 'review') return 'background-color: theme("colors.review")';
+                    return 'background-color: theme("colors.primary")';
+                },
+                task_text_align: 'left',
+                task_text_font_size: '13px',
+                axis_format: 'YYYY-MM-DD',
+                min_date: new Date('2025-12-20'),
+                max_date: new Date('2027-01-01'),
+                on_click: function(task) {
+                    showTaskDetails(task);
+                }
+            });
+        }
+
+        // 初始化样式
+        document.querySelectorAll('.gantt-task').forEach(task => {
+            task.classList.add('cursor-pointer');
+        });
+
+        // 响应式调整
+        window.addEventListener('resize', function() {
+            gantt.render();
+        });
+    </script>
+</body>
+</html>
